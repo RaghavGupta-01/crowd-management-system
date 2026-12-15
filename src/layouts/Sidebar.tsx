@@ -22,8 +22,8 @@ export function Sidebar() {
 
   return (
     <aside
-      className={`relative flex shrink-0 flex-col overflow-hidden bg-[rgba(0,0,0,1)] text-white shadow-lg transition-all duration-200 ${
-        collapsed ? 'w-[68px]' : 'w-[220px]'
+      className={`relative flex shrink-0 flex-col gap-[12px] overflow-hidden bg-[rgba(0,0,0,1)] pb-[20px] text-white shadow-lg transition-all duration-200 ${
+        collapsed ? 'w-[68px]' : 'w-[240px]'
       }`}
     >
       <img
@@ -32,15 +32,21 @@ export function Sidebar() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-85"
       />
-
-      {/* Top brand bar with hamburger toggle */}
       <div
-        className={`relative z-10 flex h-16 items-center ${
-          collapsed ? 'justify-center px-2' : 'justify-between px-5'
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/65 via-transparent to-black/35"
+      />
+
+      {/* Top div */}
+      <div
+        className={`relative z-10 flex h-[64px] items-center ${
+          collapsed
+            ? 'w-full justify-center px-2'
+            : 'w-[240px] justify-between pr-[16px] pl-[12px]'
         }`}
       >
         {!collapsed && (
-          <img src={kloudspotLogo} alt="kloudspot" className="h-7 w-auto" />
+          <img src={kloudspotLogo} alt="kloudspot" className="h-7 w-auto mx-2 my-1" />
         )}
         <button
           type="button"
@@ -53,9 +59,19 @@ export function Sidebar() {
         </button>
       </div>
 
-      {/* Navigation & Logout */}
-      <div className="relative z-10 flex flex-1 flex-col justify-between">
-        <nav className="space-y-1 p-2.5" aria-label="Main navigation">
+      {/* Bottom div */}
+      <div
+        className={`relative z-10 flex flex-1 flex-col justify-between ${
+          collapsed ? 'w-full px-2' : 'w-[240px] px-[12px]'
+        }`}
+      >
+        {/* Tabs list div */}
+        <nav
+          className={`flex min-h-[104px] flex-col gap-[4px] ${
+            collapsed ? 'w-full' : 'w-[216px]'
+          }`}
+          aria-label="Main navigation"
+        >
           {NAV_ITEMS.map(({ label, to, icon: Icon }) => (
             <NavLink
               key={to}
@@ -63,12 +79,14 @@ export function Sidebar() {
               end={to === '/'}
               title={collapsed ? label : undefined}
               className={({ isActive }) =>
-                `relative flex items-center rounded-[4px] py-2.5 text-sm font-medium transition ${
-                  collapsed ? 'justify-center px-2' : 'gap-3 px-3.5'
+                `relative flex h-[50px] items-center py-[8px] transition ${
+                  collapsed
+                    ? 'w-full justify-center px-2'
+                    : 'w-[216px] gap-[16px] px-[16px]'
                 } ${
                   isActive
-                    ? 'bg-white/20 text-white'
-                    : 'text-white/80 hover:bg-white/10 hover:text-white'
+                    ? 'rounded-[4px] bg-[rgba(255,255,255,0.3)]'
+                    : 'rounded-[4px] hover:bg-white/10'
                 }`
               }
             >
@@ -77,30 +95,39 @@ export function Sidebar() {
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute left-1 h-5 w-[3.5px] rounded-full bg-white"
+                      className="absolute left-0 h-[34px] w-[6px] rounded-full bg-[rgba(255,255,255,1)]"
                     />
                   )}
-                  <Icon className="h-[18px] w-[18px] shrink-0" />
-                  {!collapsed && <span>{label}</span>}
+                  <Icon className="h-[18px] w-[18px] shrink-0 text-white" />
+                  {!collapsed && (
+                    <span className="align-middle font-['IBM_Plex_Sans'] text-[16px] font-normal leading-[14.63px] tracking-[-0.27px] capitalize text-[rgba(255,255,255,1)]">
+                      {label}
+                    </span>
+                  )}
                 </>
               )}
             </NavLink>
           ))}
         </nav>
 
-        <div className="p-2.5">
-          <button
-            type="button"
-            onClick={logout}
-            title={collapsed ? 'Logout' : undefined}
-            className={`flex w-full cursor-pointer items-center rounded-[4px] py-2.5 text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-white ${
-              collapsed ? 'justify-center px-2' : 'gap-3 px-3.5'
-            }`}
-          >
-            <PowerIcon className="h-[18px] w-[18px] shrink-0" />
-            {!collapsed && <span>Logout</span>}
-          </button>
-        </div>
+        {/* Logout div */}
+        <button
+          type="button"
+          onClick={logout}
+          title={collapsed ? 'Logout' : undefined}
+          className={`flex h-[50px] cursor-pointer items-center rounded-[4px] py-[8px] transition hover:bg-white/10 ${
+            collapsed
+              ? 'w-full justify-center px-2'
+              : 'w-[216px] gap-[16px] px-[16px]'
+          }`}
+        >
+          <PowerIcon className="h-[18px] w-[18px] shrink-0 text-white" />
+          {!collapsed && (
+            <span className="align-middle font-['IBM_Plex_Sans'] text-[16px] font-normal leading-[14.63px] tracking-[-0.27px] capitalize text-[rgba(255,255,255,1)]">
+              Logout
+            </span>
+          )}
+        </button>
       </div>
     </aside>
   );
