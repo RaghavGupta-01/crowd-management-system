@@ -1,20 +1,10 @@
-import { useState, type ComponentType, type SVGProps } from 'react';
+import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/authContext';
-import { EntriesIcon, HomeIcon, MenuIcon, PowerIcon } from '../icons';
+import { MenuIcon, PowerIcon } from '../icons';
 import kloudspotLogo from '../pages/Login/assets/kloudspot-logo.svg';
+import { pages } from '../routes/pages';
 import sidebarBg from './assets/sidebar-bg.svg';
-
-interface NavItem {
-  label: string;
-  to: string;
-  icon: ComponentType<SVGProps<SVGSVGElement>>;
-}
-
-const NAV_ITEMS: NavItem[] = [
-  { label: 'Overview', to: '/', icon: HomeIcon },
-  { label: 'Crowd Entries', to: '/entries', icon: EntriesIcon },
-];
 
 export function Sidebar() {
   const { logout } = useAuth();
@@ -72,11 +62,10 @@ export function Sidebar() {
           }`}
           aria-label="Main navigation"
         >
-          {NAV_ITEMS.map(({ label, to, icon: Icon }) => (
+          {pages.map(({ label, path, icon: Icon }) => (
             <NavLink
-              key={to}
-              to={to}
-              end={to === '/'}
+              key={path}
+              to={path}
               title={collapsed ? label : undefined}
               className={({ isActive }) =>
                 `relative flex h-[50px] items-center py-[8px] transition ${

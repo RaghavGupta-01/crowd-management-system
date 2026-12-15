@@ -1,6 +1,7 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { AppLayout } from '../layouts/AppLayout';
-import { LoginPage } from './pages';
+import { LoginPage } from '../pages/Login/LoginPage';
+import { pages } from './pages';
 import { ProtectedRoute } from './ProtectedRoute';
 import { RouteErrorBoundary } from './RouteErrorBoundary';
 
@@ -19,13 +20,10 @@ export const router = createBrowserRouter([
             element: <AppLayout />,
             children: [
               {
-                path: '/',
-                element: <div className="p-6">Crowd Management System</div>,
+                index: true,
+                element: <Navigate to="/overview" replace />,
               },
-              {
-                path: '/entries',
-                element: <div className="p-6">Crowd Entries</div>,
-              },
+              ...pages.map(({ path, element }) => ({ path, element })),
             ],
           },
         ],
