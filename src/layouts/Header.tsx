@@ -3,7 +3,7 @@ import { useSite } from '../hooks/useSite';
 import profile from './assets/user-profile.png';
 
 export function Header() {
-  const { sites, site, selectSite } = useSite();
+  const { sites, site, isLoading, selectSite } = useSite();
   const [language, setLanguage] = useState<'en' | 'ar'>('en');
 
   return (
@@ -18,46 +18,54 @@ export function Header() {
           className="h-[22px] w-[1px] border-l border-[rgba(30,30,31,0.5)]"
         />
 
-        <div className="relative flex h-[36px] items-center">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            className="pointer-events-none absolute left-3 h-4 w-4 text-slate-800"
-            aria-hidden="true"
-          >
-            <path
-              fillRule="evenodd"
-              d="m11.54 22.351.07.04.028.016a.76.76 0 0 0 .723 0l.028-.015.071-.041a16.975 16.975 0 0 0 1.144-.742 19.58 19.58 0 0 0 2.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 0 0-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 0 0 2.682 2.282 16.975 16.975 0 0 0 1.145.742ZM12 13.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"
-              clipRule="evenodd"
-            />
-          </svg>
-          <select
-            aria-label="Select venue"
-            value={site.siteId}
-            onChange={(e) => selectSite(e.target.value)}
-            className="h-[36px] cursor-pointer appearance-none rounded-[8px] border border-slate-300 bg-white pr-8 pl-8 text-sm font-normal text-slate-800 transition hover:border-slate-400 focus:border-[rgba(0,148,144,1)] focus:outline-none"
-          >
-            {sites.map((s) => (
-              <option key={s.siteId} value={s.siteId}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-            className="pointer-events-none absolute right-2.5 h-4 w-4 text-slate-600"
-            aria-hidden="true"
-          >
-            <path
-              fillRule="evenodd"
-              d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z"
-              clipRule="evenodd"
-            />
-          </svg>
-        </div>
+        {isLoading ? (
+          <div
+            aria-label="Loading venues"
+            className="h-[36px] w-[290px] animate-pulse rounded-[8px] bg-slate-100"
+          />
+        ) : (
+          <div className="relative flex h-[36px] items-center">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="pointer-events-none absolute left-3 h-4 w-4 text-slate-800"
+              aria-hidden="true"
+            >
+              <path
+                fillRule="evenodd"
+                d="m11.54 22.351.07.04.028.016a.76.76 0 0 0 .723 0l.028-.015.071-.041a16.975 16.975 0 0 0 1.144-.742 19.58 19.58 0 0 0 2.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 0 0-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 0 0 2.682 2.282 16.975 16.975 0 0 0 1.145.742ZM12 13.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"
+                clipRule="evenodd"
+              />
+            </svg>
+            <select
+              aria-label="Select venue"
+              value={site?.siteId ?? ''}
+              onChange={(e) => selectSite(e.target.value)}
+              disabled={sites.length === 0}
+              className="h-[36px] cursor-pointer appearance-none rounded-[8px] border border-slate-300 bg-white pr-8 pl-8 text-sm font-normal text-slate-800 transition hover:border-slate-400 focus:border-[rgba(0,148,144,1)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {sites.map((s) => (
+                <option key={s.siteId} value={s.siteId}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              className="pointer-events-none absolute right-2.5 h-4 w-4 text-slate-600"
+              aria-hidden="true"
+            >
+              <path
+                fillRule="evenodd"
+                d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </div>
+        )}
       </div>
 
       <div className="flex h-[48px] w-[204px] items-center justify-end gap-[20px] px-[12px]">

@@ -3,7 +3,8 @@ import type { Site } from '../types/sites';
 
 export interface SiteContextValue {
   sites: Site[];
-  site: Site;
+  site: Site | undefined;
+  isLoading: boolean;
   selectSite: (siteId: string) => void;
 }
 
