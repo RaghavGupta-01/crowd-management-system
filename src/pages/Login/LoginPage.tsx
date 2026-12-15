@@ -1,7 +1,37 @@
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/authContext';
+import { useLogin } from '../../hooks/useLogin';
+import type { LoginRequest } from '../../types/auth';
 import loginBg from './assets/login-bg.png';
 import { LoginForm } from './components/LoginForm';
 
+interface RedirectState {
+  from?: {
+    pathname?: string;
+  };
+}
+
 export function LoginPage() {
+  const { isAuthenticated } = useAuth();
+  const { mutate, isPending, error } = useLogin();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const state = location.state as RedirectState | null;
+  const redirectTo = state?.from?.pathname || '/';
+
+  if (isAuthenticated) {
+    return <Navigate to={redirectTo} replace />;
+  }
+
+  const handleLogin = (values: LoginRequest) => {
+    mutate(values, {
+      onSuccess: () => {
+        navigate(redirectTo, { replace: true });
+      },
+    });
+  };
+
   return (
     <main className="relative flex min-h-screen w-full items-center justify-center overflow-hidden px-4 py-12 text-white sm:px-6">
       <img
@@ -22,9 +52,13 @@ export function LoginPage() {
           </h1>
         </div>
 
-        <LoginForm />
+        <LoginForm
+          onSubmit={handleLogin}
+          isLoading={isPending}
+          error={error?.message ?? null}
+        />
       </div>
-    </main >
+    </main>
   );
 }
 

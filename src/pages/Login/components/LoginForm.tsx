@@ -1,14 +1,10 @@
 import { useState, type SubmitEvent } from 'react';
+import type { LoginRequest } from '../../../types/auth';
 import loginCardBg from '../assets/login-card-bg.svg';
 import kloudspotLogo from '../assets/kloudspot-logo.svg';
 
-export interface LoginCredentials {
-  username: string;
-  password: string;
-}
-
 export interface LoginFormProps {
-  onSubmit?: (values: LoginCredentials) => Promise<void> | void;
+  onSubmit?: (values: LoginRequest) => Promise<void> | void;
   isLoading?: boolean;
   error?: string | null;
 }
@@ -18,7 +14,7 @@ export function LoginForm({
   isLoading = false,
   error = null,
 }: LoginFormProps) {
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
@@ -27,13 +23,13 @@ export function LoginForm({
     if (!onSubmit) return;
 
     await onSubmit({
-      username: username.trim(),
+      email: email.trim(),
       password,
     });
   };
 
   return (
-    <div className="h-[326px] w-[360px] overflow-hidden rounded-[8px] bg-white shadow-2xl">
+    <div className="min-h-[326px] w-[360px] overflow-hidden rounded-[8px] bg-white shadow-2xl">
       <div className="relative flex h-[110px] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#0e4245] via-[#135356] to-[#0b3538]">
         <img
           src={loginCardBg}
@@ -49,7 +45,7 @@ export function LoginForm({
         />
       </div>
 
-      <div className="flex h-[216px] w-[360px] flex-col gap-[16px] p-[24px]">
+      <div className="flex min-h-[216px] w-[360px] flex-col gap-[16px] p-[24px]">
         <form
           id="login-form"
           onSubmit={handleSubmit}
@@ -58,20 +54,20 @@ export function LoginForm({
         >
           <div className="relative h-[47px] w-full">
             <label
-              htmlFor="login-username"
+              htmlFor="login-email"
               className="absolute -top-[12px] left-2.5 z-10 h-[24px] min-w-[40px] bg-white px-1 font-['IBM_Plex_Sans'] text-[12px] font-medium leading-[24px] tracking-[-0.44px] text-[rgba(13,13,13,0.9)] opacity-[0.64]"
             >
               Log In *
             </label>
             <input
-              id="login-username"
-              name="username"
-              type="text"
-              autoComplete="username"
+              id="login-email"
+              name="email"
+              type="email"
+              autoComplete="email"
               required
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Username"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Email"
               disabled={isLoading}
               className="h-full w-full rounded-[4px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-[#009698] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
             />
@@ -127,11 +123,16 @@ export function LoginForm({
           </div>
         </form>
 
+        {error && (
+          <p role="alert" className="text-xs font-medium text-rose-600">
+            {error}
+          </p>
+        )}
+
         <button
           type="submit"
           form="login-form"
           disabled={isLoading}
-          title={error ?? undefined}
           className="flex h-[42px] w-[312px] cursor-pointer items-center justify-center gap-[16px] rounded-[8px] bg-[rgba(0,148,144,1)] px-[20px] py-[10px] text-center align-middle font-['IBM_Plex_Sans'] text-[16px] font-normal leading-[16px] tracking-[0.44px] capitalize text-white transition hover:bg-[rgba(0,132,128,1)] focus:outline-none focus:ring-2 focus:ring-[rgba(0,148,144,0.4)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isLoading ? 'Logging in...' : 'login'}

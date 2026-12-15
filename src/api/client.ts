@@ -26,5 +26,28 @@ apiClient.interceptors.response.use(undefined, (error) => {
     tokenStorage.clear();
     window.location.assign('/login');
   }
-  return Promise.reject(error);
+
+  const rawData = error.response?.data;
+  let data:
+    | { errorMessage?: string; message?: string; error?: string }
+    | undefined;
+
+  if (typeof rawData === 'string') {
+    try {
+      data = JSON.parse(rawData);
+    } catch {
+      data = { errorMessage: rawData };
+    }
+  } else if (rawData && typeof rawData === 'object') {
+    data = rawData as {
+      errorMessage?: string;
+      message?: string;
+      error?: string;
+    };
+  }
+
+  const message =
+    data?.errorMessage || data?.message || data?.error || error.message;
+
+  return Promise.reject(new Error(message));
 });
