@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router-dom';
+import { AppLayout } from '../layouts/AppLayout';
 import { LoginPage } from './pages';
 import { ProtectedRoute } from './ProtectedRoute';
 import { RouteErrorBoundary } from './RouteErrorBoundary';
@@ -15,8 +16,13 @@ export const router = createBrowserRouter([
         element: <ProtectedRoute />,
         children: [
           {
-            path: '/',
-            element: <div className="p-6">Crowd Management System</div>,
+            element: <AppLayout />,
+            children: [
+              {
+                path: '/',
+                element: <div className="p-6">Crowd Management System</div>,
+              },
+            ],
           },
         ],
       },
