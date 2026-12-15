@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from 'react';
 import type { LoginRequest } from '../../../types/auth';
+import { validateLogin } from '../../../utils/authValidation';
 import loginCardBg from '../assets/login-card-bg.svg';
 import kloudspotLogo from '../assets/kloudspot-logo.svg';
 
@@ -17,13 +18,20 @@ export function LoginForm({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const { normalizedEmail, emailError, passwordError, isValid } = validateLogin({
+    email,
+    password,
+  });
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!onSubmit) return;
+    setSubmitted(true);
+    if (!isValid || !onSubmit) return;
 
     await onSubmit({
-      email: email.trim(),
+      email: normalizedEmail,
       password,
     });
   };
@@ -50,48 +58,66 @@ export function LoginForm({
           id="login-form"
           onSubmit={handleSubmit}
           noValidate
-          className="flex h-[110px] w-[312px] flex-col gap-[16px]"
+          className="flex min-h-[110px] w-[312px] flex-col gap-[16px]"
         >
-          <div className="relative h-[47px] w-full">
-            <label
-              htmlFor="login-email"
-              className="absolute -top-[12px] left-2.5 z-10 h-[24px] min-w-[40px] bg-white px-1 font-['IBM_Plex_Sans'] text-[12px] font-medium leading-[24px] tracking-[-0.44px] text-[rgba(13,13,13,0.9)] opacity-[0.64]"
-            >
-              Log In *
-            </label>
-            <input
-              id="login-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Email"
-              disabled={isLoading}
-              className="h-full w-full rounded-[4px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-[#009698] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-            />
+          <div className="space-y-1">
+            <div className="relative h-[47px] w-full">
+              <label
+                htmlFor="login-email"
+                className="absolute -top-[12px] left-2.5 z-10 h-[24px] min-w-[40px] bg-white px-1 font-['IBM_Plex_Sans'] text-[12px] font-medium leading-[24px] tracking-[-0.44px] text-[rgba(13,13,13,0.9)] opacity-[0.64]"
+              >
+                Log In *
+              </label>
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                aria-invalid={submitted && Boolean(emailError)}
+                aria-describedby={
+                  submitted && emailError ? 'login-email-error' : undefined
+                }
+                placeholder="Email"
+                disabled={isLoading}
+                className="h-full w-full rounded-[4px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-[#009698] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+              />
+            </div>
+            {submitted && emailError && (
+              <p id="login-email-error" className="text-xs text-rose-600">
+                {emailError}
+              </p>
+            )}
           </div>
 
-          <div className="relative h-[47px] w-full">
-            <label
-              htmlFor="login-password"
-              className="absolute -top-[12px] left-2.5 z-10 h-[24px] min-w-[40px] bg-white px-1 font-['IBM_Plex_Sans'] text-[12px] font-medium leading-[24px] tracking-[-0.44px] text-[rgba(13,13,13,0.9)] opacity-[0.64]"
-            >
-              Password *
-            </label>
-            <input
-              id="login-password"
-              name="password"
-              type={showPassword ? 'text' : 'password'}
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••"
-              disabled={isLoading}
-              className="h-full w-full rounded-[4px] border border-slate-300 bg-white pr-10 pl-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-[#009698] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-            />
+          <div className="space-y-1">
+            <div className="relative h-[47px] w-full">
+              <label
+                htmlFor="login-password"
+                className="absolute -top-[12px] left-2.5 z-10 h-[24px] min-w-[40px] bg-white px-1 font-['IBM_Plex_Sans'] text-[12px] font-medium leading-[24px] tracking-[-0.44px] text-[rgba(13,13,13,0.9)] opacity-[0.64]"
+              >
+                Password *
+              </label>
+              <input
+                id="login-password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                aria-invalid={submitted && Boolean(passwordError)}
+                aria-describedby={
+                  submitted && passwordError
+                    ? 'login-password-error'
+                    : undefined
+                }
+                placeholder="••••••••••"
+                disabled={isLoading}
+                className="h-full w-full rounded-[4px] border border-slate-300 bg-white pr-10 pl-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-[#009698] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+              />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
@@ -120,6 +146,12 @@ export function LoginForm({
                 </svg>
               )}
             </button>
+            </div>
+            {submitted && passwordError && (
+              <p id="login-password-error" className="text-xs text-rose-600">
+                {passwordError}
+              </p>
+            )}
           </div>
         </form>
 
