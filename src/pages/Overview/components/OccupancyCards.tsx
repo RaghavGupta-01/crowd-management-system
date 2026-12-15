@@ -43,8 +43,8 @@ function MetricCard({
   isLoading?: boolean;
 }) {
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <p className="font-['IBM_Plex_Sans'] text-sm font-medium text-[rgba(29,29,27,1)]">
+    <div className="flex w-full max-w-[195px] flex-1 flex-col gap-4">
+      <p className="font-['IBM_Plex_Sans'] text-[16px] font-medium leading-[100%] tracking-[0px] capitalize text-[rgba(3,3,3,1)]">
         {label}
       </p>
 
@@ -55,12 +55,12 @@ function MetricCard({
         </div>
       ) : (
         <>
-          <p className="font-['IBM_Plex_Sans'] text-[28px] font-semibold leading-none text-[rgba(29,29,27,1)]">
+          <p className="w-fit text-center font-['IBM_Plex_Sans'] text-[24px] font-medium leading-[24px] tracking-[0.1px] text-[rgba(3,3,3,1)]">
             {metric.value}
           </p>
           <div className="flex flex-col gap-1">
             {metric.trend === 'up' ? <TrendUpIcon /> : <TrendDownIcon />}
-            <span className="font-['IBM_Plex_Sans'] text-xs font-normal text-slate-500">
+            <span className="font-['IBM_Plex_Sans'] text-[14px] font-light leading-[14px] tracking-[0.1px] text-[rgba(3,3,3,1)]">
               {metric.deltaText}
             </span>
           </div>
@@ -83,7 +83,7 @@ export function OccupancyCards({
       </h2>
 
       <div className="flex flex-col gap-3 lg:flex-row">
-        <div className="flex flex-1 flex-col gap-4 rounded-[8px] bg-[rgba(255,255,255,1)] p-4 sm:flex-row sm:items-stretch lg:flex-[2]">
+        <div className="flex flex-1 flex-col gap-20 rounded-[8px] bg-[rgba(255,255,255,1)] p-4 sm:flex-row sm:items-stretch lg:flex-[2]">
           <MetricCard
             label="Live Occupancy"
             metric={liveOccupancy}
