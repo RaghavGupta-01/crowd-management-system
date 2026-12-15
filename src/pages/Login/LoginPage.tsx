@@ -1,4 +1,5 @@
 import loginBg from './assets/login-bg.png';
+import { LoginForm } from './components/LoginForm';
 
 export function LoginPage() {
   return (
@@ -21,7 +22,7 @@ export function LoginPage() {
           </h1>
         </div>
 
-        {/* <LoginForm /> */}
+        <LoginForm />
       </div>
     </main >
   );
