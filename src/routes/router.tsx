@@ -22,6 +22,10 @@ export const router = createBrowserRouter([
                 path: '/',
                 element: <div className="p-6">Crowd Management System</div>,
               },
+              {
+                path: '/entries',
+                element: <div className="p-6">Crowd Entries</div>,
+              },
             ],
           },
         ],
