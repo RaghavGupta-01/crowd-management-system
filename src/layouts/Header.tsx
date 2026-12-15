@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import profile from './assets/user-profile.png'
-
-const VENUES = ['Avenue Mall'];
+import { useSite } from '../hooks/useSite';
+import profile from './assets/user-profile.png';
 
 export function Header() {
-  const [selectedVenue, setSelectedVenue] = useState(VENUES[0]);
+  const { sites, site, selectSite } = useSite();
   const [language, setLanguage] = useState<'en' | 'ar'>('en');
 
   return (
@@ -35,13 +34,13 @@ export function Header() {
           </svg>
           <select
             aria-label="Select venue"
-            value={selectedVenue}
-            onChange={(e) => setSelectedVenue(e.target.value)}
+            value={site.siteId}
+            onChange={(e) => selectSite(e.target.value)}
             className="h-[36px] cursor-pointer appearance-none rounded-[8px] border border-slate-300 bg-white pr-8 pl-8 text-sm font-normal text-slate-800 transition hover:border-slate-400 focus:border-[rgba(0,148,144,1)] focus:outline-none"
           >
-            {VENUES.map((venue) => (
-              <option key={venue} value={venue}>
-                {venue}
+            {sites.map((s) => (
+              <option key={s.siteId} value={s.siteId}>
+                {s.name}
               </option>
             ))}
           </select>
