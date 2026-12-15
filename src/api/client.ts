@@ -18,15 +18,7 @@ apiClient.interceptors.request.use((config) => {
 
 apiClient.interceptors.response.use(undefined, (error) => {
   const isLogin = error.config?.url?.includes('/api/auth/login');
-  if (
-    error.response?.status === 401 &&
-    !isLogin &&
-    window.location.pathname !== '/login'
-  ) {
-    tokenStorage.clear();
-    window.location.assign('/login');
-  }
-
+  const status = error.response?.status;
   const rawData = error.response?.data;
   let data:
     | { errorMessage?: string; message?: string; error?: string }
@@ -48,6 +40,21 @@ apiClient.interceptors.response.use(undefined, (error) => {
 
   const message =
     data?.errorMessage || data?.message || data?.error || error.message;
+
+  const isExpiredToken =
+    status === 401 || (status === 403 && /token/i.test(message ?? ''));
+
+  if (isExpiredToken && !isLogin) {
+    tokenStorage.clear();
+    try {
+      sessionStorage.clear();
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+    if (window.location.pathname !== '/login') {
+      window.location.assign('/login');
+    }
+  }
 
   return Promise.reject(new Error(message));
 });
