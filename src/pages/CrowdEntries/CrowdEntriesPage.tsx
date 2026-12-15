@@ -1,3 +1,9 @@
+import { PageHeader } from '../../components/PageHeader';
+
 export function CrowdEntriesPage() {
-  return <h1>Crowd Entries</h1>;
+  return (
+    <div>
+      <PageHeader title="Crowd Entries" />
+    </div>
+  )
 }

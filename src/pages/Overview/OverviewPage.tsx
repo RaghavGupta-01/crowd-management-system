@@ -1,3 +1,9 @@
+import { PageHeader } from '../../components/PageHeader';
+
 export function OverviewPage() {
-  return <h1>Overview</h1>;
+  return (
+    <div>
+      <PageHeader title="Overview" />
+    </div>
+  );
 }
