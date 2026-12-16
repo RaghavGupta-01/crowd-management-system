@@ -23,3 +23,15 @@ export interface OccupancyResponse extends AnalyticsRequest {
   timezone: string;
   buckets: OccupancyBucket[];
 }
+
+export interface DemographicsBucket {
+  utc: number;
+  local: string;
+  male: number;  
+  female: number;
+}
+
+export interface DemographicsResponse extends AnalyticsRequest {
+  timezone: string;
+  buckets: DemographicsBucket[];
+}

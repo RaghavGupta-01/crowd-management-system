@@ -109,3 +109,33 @@ export const useDwell = () =>
         'dwell',
         async (b) => (await analyticsApi.getDwell(b)).avgDwellMinutes,
     );
+
+// Demographics hook
+export function useDemographics() {
+    const { site } = useSite();
+    const { siteId, timezone } = site;
+
+    return useQuery({
+        queryKey: ['demographics', siteId, getDayKey(timezone)],
+        queryFn: () => analyticsApi.getDemographics({ siteId, ...getTodayRange(timezone) }),
+        staleTime: 60_000,
+        refetchOnWindowFocus: false,
+        select: (d) => {
+            const series = d.buckets.map((b) => ({ time: b.utc, male: b.male, female: b.female }));
+            const male = series.reduce((sum, p) => sum + p.male, 0);
+            const female = series.reduce((sum, p) => sum + p.female, 0);
+            const total = male + female;
+
+            return {
+                series,
+                split: {
+                    male,
+                    female,
+                    malePercent: total ? Math.round((male / total) * 100) : 0,
+                    femalePercent: total ? 100 - Math.round((male / total) * 100) : 0,
+                    hasData: total > 0,
+                },
+            };
+        },
+    });
+}
