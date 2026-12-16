@@ -1,9 +1,16 @@
 import {
+  Area,
+  AreaChart,
+  CartesianGrid,
   Cell,
   Pie,
   PieChart,
   ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
 } from 'recharts';
+import { formatHour } from '../../../utils/formatters';
 
 export interface DemographicsPoint {
   time: number;
@@ -58,7 +65,9 @@ function FemaleIcon() {
 
 
 export function DemographicsCharts({
+  series,
   split,
+  timezone = 'UTC',
   isLoading = false,
 }: DemographicsChartsProps) {
   const malePercent = split?.malePercent ?? 0;
@@ -150,6 +159,148 @@ export function DemographicsCharts({
           )}
         </div>
 
+        <div className="flex min-w-0 flex-1 flex-col gap-4 rounded-[8px] bg-white p-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-['IBM_Plex_Sans'] text-[16px] font-medium text-[rgba(3,3,3,1)]">
+              Demographics Analysis
+            </h3>
+
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 rounded-full"
+                  style={{ backgroundColor: MALE_COLOR }}
+                />
+                <span className="font-['IBM_Plex_Sans'] text-xs text-slate-500">
+                  Male
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 rounded-full"
+                  style={{ backgroundColor: FEMALE_COLOR }}
+                />
+                <span className="font-['IBM_Plex_Sans'] text-xs text-slate-500">
+                  Female
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {isLoading ? (
+            <div className="h-[260px] w-full animate-pulse rounded bg-slate-100" />
+          ) : series.length === 0 ? (
+            <div className="flex h-[260px] items-center justify-center text-sm text-slate-400">
+              No demographics data available for today.
+            </div>
+          ) : (
+            <div className="h-[260px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                  data={series}
+                  margin={{ top: 16, right: 16, left: 8, bottom: 20 }}
+                >
+                  <defs>
+                    <linearGradient id="maleFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop
+                        offset="0%"
+                        stopColor={MALE_COLOR}
+                        stopOpacity={0.18}
+                      />
+                      <stop
+                        offset="100%"
+                        stopColor={MALE_COLOR}
+                        stopOpacity={0.02}
+                      />
+                    </linearGradient>
+                    <linearGradient id="femaleFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop
+                        offset="0%"
+                        stopColor={FEMALE_COLOR}
+                        stopOpacity={0.2}
+                      />
+                      <stop
+                        offset="100%"
+                        stopColor={FEMALE_COLOR}
+                        stopOpacity={0.02}
+                      />
+                    </linearGradient>
+                  </defs>
+
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+
+                  <XAxis
+                    dataKey="time"
+                    tickFormatter={(value) =>
+                      formatHour(Number(value), timezone)
+                    }
+                    tick={{ fontSize: 12, fill: '#64748b' }}
+                    axisLine={{ stroke: '#cbd5e1' }}
+                    tickLine={false}
+                    label={{
+                      value: 'Time',
+                      position: 'insideBottom',
+                      offset: -12,
+                      fontSize: 12,
+                      fontWeight: 500,
+                      fill: '#334155',
+                    }}
+                  />
+
+                  <YAxis
+                    tick={{ fontSize: 12, fill: '#64748b' }}
+                    axisLine={{ stroke: '#cbd5e1' }}
+                    tickLine={false}
+                    width={44}
+                    label={{
+                      value: 'Count',
+                      angle: -90,
+                      position: 'insideLeft',
+                      offset: 4,
+                      fontSize: 12,
+                      fontWeight: 500,
+                      fill: '#334155',
+                    }}
+                  />
+
+                  <Tooltip
+                    labelFormatter={(value) =>
+                      formatHour(Number(value), timezone)
+                    }
+                    formatter={(value, name) => [
+                      Math.round(Number(value ?? 0)),
+                      name === 'male' ? 'Male' : 'Female',
+                    ]}
+                    contentStyle={{
+                      borderRadius: 8,
+                      borderColor: '#e2e8f0',
+                      fontSize: 12,
+                    }}
+                  />
+
+                  <Area
+                    type="monotone"
+                    dataKey="male"
+                    stroke={MALE_COLOR}
+                    strokeWidth={2}
+                    fill="url(#maleFill)"
+                    isAnimationActive={false}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="female"
+                    stroke={FEMALE_COLOR}
+                    strokeWidth={2}
+                    fill="url(#femaleFill)"
+                    isAnimationActive={false}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
