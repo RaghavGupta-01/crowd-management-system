@@ -1,8 +1,10 @@
 import { PageHeader } from '../../components/PageHeader';
 import { useDwell, useFootfall, useOccupancy } from '../../hooks/useAnalytics';
+import { useSite } from '../../hooks/useSite';
 import { formatDwell, formatNumber } from '../../utils/formatters';
 import { formatTrendText, getTrend, type Trend } from '../../utils/trend';
 import { OccupancyCards } from './components/OccupancyCards';
+import { OverallOccupancyChart } from './components/OverallOccupancyChart';
 
 function toCardTrend(trend: Trend | null) {
   if (!trend || trend.direction === 'flat') return undefined;
@@ -10,6 +12,7 @@ function toCardTrend(trend: Trend | null) {
 }
 
 export function OverviewPage() {
+  const { site } = useSite();
   const occupancy = useOccupancy();
   const footfall = useFootfall();
   const dwell = useDwell();
@@ -44,6 +47,11 @@ export function OverviewPage() {
           trend: toCardTrend(dwell.trend),
           isLoading: dwell.isLoading,
         }}
+      />
+      <OverallOccupancyChart
+        data={occupancy.data?.series ?? []}
+        timezone={site?.timezone}
+        isLoading={occupancy.isLoading}
       />
     </div>
   );
