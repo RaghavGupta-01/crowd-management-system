@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { SiteProvider } from '../context/SiteProvider';
+import { SocketProvider } from '../context/SocketProvider';
 import { AppLayout } from '../layouts/AppLayout';
 import { LoginPage } from '../pages/Login/LoginPage';
 import { pages } from './pages';
@@ -19,9 +20,11 @@ export const router = createBrowserRouter([
         children: [
           {
             element: (
-              <SiteProvider>
-                <AppLayout />
-              </SiteProvider>
+              <SocketProvider>
+                <SiteProvider>
+                  <AppLayout />
+                </SiteProvider>
+              </SocketProvider>
             ),
             children: [
               {
