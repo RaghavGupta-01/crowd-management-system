@@ -1,15 +1,17 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { analyticsApi } from '../api/analytics';
 import type { AnalyticsRequest } from '../types/analytics';
 import {
     getDayKey,
+    getHourKey,
     getTodayRange,
+    getYesterdayRange,
     getYesterdaySoFarRange,
 } from '../utils/dateRange';
 import { getTrend } from '../utils/trend';
 import { useSite } from './useSite';
 
-const QUERY_OPTIONS = {
+const TODAY_QUERY_OPTIONS = {
     staleTime: 60_000,
     refetchOnWindowFocus: false,
 } as const;
@@ -23,19 +25,23 @@ export function useTodayVsYesterday(
     const timezone = site?.timezone ?? 'UTC';
     const enabled = Boolean(site?.siteId);
     const day = getDayKey(timezone);
+    const yesterdayRange = getYesterdaySoFarRange(timezone);
 
     const today = useQuery({
         queryKey: [metric, siteId, day, 'today'],
         queryFn: () => fetchValue({ siteId, ...getTodayRange(timezone) }),
         enabled,
-        ...QUERY_OPTIONS,
+        ...TODAY_QUERY_OPTIONS,
     });
 
     const yesterday = useQuery({
-        queryKey: [metric, siteId, day, 'yesterday'],
-        queryFn: () => fetchValue({ siteId, ...getYesterdaySoFarRange(timezone) }),
+        queryKey: [metric, siteId, 'yesterday', yesterdayRange.toUtc],
+        queryFn: () => fetchValue({ siteId, ...yesterdayRange }),
         enabled,
-        ...QUERY_OPTIONS,
+        staleTime: Infinity,
+        gcTime: 60 * 60_000,
+        placeholderData: keepPreviousData,
+        refetchOnWindowFocus: false,
     });
 
     return {
@@ -52,33 +58,43 @@ export function useOccupancy() {
     const siteId = site?.siteId ?? '';
     const timezone = site?.timezone ?? 'UTC';
     const enabled = Boolean(site?.siteId);
+    const todayKey = getDayKey(timezone);
+    const yesterdayKey = getDayKey(
+        timezone,
+        new Date(getYesterdayRange(timezone).fromUtc + 43_200_000),
+    );
 
     return useQuery({
-        queryKey: ['occupancy', siteId, getDayKey(timezone)],
+        queryKey: ['occupancy', siteId, todayKey],
         queryFn: () =>
-            analyticsApi.getOccupancy({ siteId, ...getTodayRange(timezone) }),
+            analyticsApi.getOccupancy({ siteId, ...getYesterdayRange(timezone) }),
         enabled,
-        ...QUERY_OPTIONS,
-        select: (d) => d.buckets.map((b) => ({ time: b.utc, count: b.avg })),
-    });
-}
+        ...TODAY_QUERY_OPTIONS,
+        select: (d) => {
+            const todayBuckets = d.buckets.filter(
+                (b) => getDayKey(timezone, new Date(b.utc)) === todayKey,
+            );
+            const yesterdayBuckets = d.buckets.filter(
+                (b) => getDayKey(timezone, new Date(b.utc)) === yesterdayKey,
+            );
 
-export function useYesterdayOccupancyLatest() {
-    const { site } = useSite();
-    const siteId = site?.siteId ?? '';
-    const timezone = site?.timezone ?? 'UTC';
-    const enabled = Boolean(site?.siteId);
+            const latestBucket = todayBuckets.at(-1);
+            const targetHour = latestBucket
+                ? getHourKey(timezone, latestBucket.utc)
+                : null;
+            const yesterdaySameHour =
+                targetHour != null
+                    ? yesterdayBuckets.find(
+                        (b) => getHourKey(timezone, b.utc) === targetHour,
+                    )?.avg
+                    : undefined;
 
-    return useQuery({
-        queryKey: ['occupancy', siteId, getDayKey(timezone), 'yesterday'],
-        queryFn: () =>
-            analyticsApi.getOccupancy({
-                siteId,
-                ...getYesterdaySoFarRange(timezone),
-            }),
-        enabled,
-        ...QUERY_OPTIONS,
-        select: (d) => d.buckets.at(-1)?.avg,
+            return {
+                series: todayBuckets.map((b) => ({ time: b.utc, count: b.avg })),
+                latest: latestBucket?.avg,
+                yesterdaySameHour,
+            };
+        },
     });
 }
 

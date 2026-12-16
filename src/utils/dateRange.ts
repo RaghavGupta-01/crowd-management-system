@@ -1,6 +1,4 @@
-const MS_PER_DAY = 86_400_000;
-
-function getTimeZoneOffsetMs(date: Date, timeZone: string): number {
+function getZonedParts(date: Date, timeZone: string) {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone,
     year: 'numeric',
@@ -13,24 +11,32 @@ function getTimeZoneOffsetMs(date: Date, timeZone: string): number {
   }).formatToParts(date);
 
   const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
-  const hour = map.hour === '24' ? '00' : map.hour;
-  const asUtc = Date.UTC(
-    Number(map.year),
-    Number(map.month) - 1,
-    Number(map.day),
-    Number(hour),
-    Number(map.minute),
-    Number(map.second),
-  );
+  return {
+    year: Number(map.year),
+    month: Number(map.month),
+    day: Number(map.day),
+    hour: Number(map.hour === '24' ? '00' : map.hour),
+    minute: Number(map.minute),
+    second: Number(map.second),
+  };
+}
 
+function getTimeZoneOffsetMs(date: Date, timeZone: string): number {
+  const p = getZonedParts(date, timeZone);
+  const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
   return asUtc - date.getTime();
 }
 
-function getStartOfDayUtc(date: Date, timeZone: string): number {
-  const offset = getTimeZoneOffsetMs(date, timeZone);
-  const localMidnight = new Date(date.getTime() + offset);
-  localMidnight.setUTCHours(0, 0, 0, 0);
-  return localMidnight.getTime() - offset;
+function getZonedTimestampUtc(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  timeZone: string,
+): number {
+  const approx = new Date(Date.UTC(year, month - 1, day, hour, 0, 0, 0));
+  const offset = getTimeZoneOffsetMs(approx, timeZone);
+  return approx.getTime() - offset;
 }
 
 export function getDayKey(timeZone: string, now = new Date()): string {
@@ -42,12 +48,28 @@ export function getDayKey(timeZone: string, now = new Date()): string {
   }).format(now);
 }
 
+export function getHourKey(timeZone: string, utcMs: number): number {
+  return getZonedParts(new Date(utcMs), timeZone).hour;
+}
+
 export function getTodayRange(
   timeZone: string,
   now = new Date(),
 ): { fromUtc: number; toUtc: number } {
+  const p = getZonedParts(now, timeZone);
   return {
-    fromUtc: getStartOfDayUtc(now, timeZone),
+    fromUtc: getZonedTimestampUtc(p.year, p.month, p.day, 0, timeZone),
+    toUtc: now.getTime(),
+  };
+}
+
+export function getYesterdayRange(
+  timeZone: string,
+  now = new Date(),
+): { fromUtc: number; toUtc: number } {
+  const p = getZonedParts(now, timeZone);
+  return {
+    fromUtc: getZonedTimestampUtc(p.year, p.month, p.day - 1, 0, timeZone),
     toUtc: now.getTime(),
   };
 }
@@ -56,9 +78,9 @@ export function getYesterdaySoFarRange(
   timeZone: string,
   now = new Date(),
 ): { fromUtc: number; toUtc: number } {
-  const yesterdayNow = new Date(now.getTime() - MS_PER_DAY);
+  const p = getZonedParts(now, timeZone);
   return {
-    fromUtc: getStartOfDayUtc(yesterdayNow, timeZone),
-    toUtc: yesterdayNow.getTime(),
+    fromUtc: getZonedTimestampUtc(p.year, p.month, p.day - 1, 0, timeZone),
+    toUtc: getZonedTimestampUtc(p.year, p.month, p.day - 1, p.hour, timeZone),
   };
 }

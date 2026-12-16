@@ -1,10 +1,5 @@
 import { PageHeader } from '../../components/PageHeader';
-import {
-  useDwell,
-  useFootfall,
-  useOccupancy,
-  useYesterdayOccupancyLatest,
-} from '../../hooks/useAnalytics';
+import { useDwell, useFootfall, useOccupancy } from '../../hooks/useAnalytics';
 import { formatDwell, formatNumber } from '../../utils/formatters';
 import { formatTrendText, getTrend, type Trend } from '../../utils/trend';
 import { OccupancyCards } from './components/OccupancyCards';
@@ -16,12 +11,14 @@ function toCardTrend(trend: Trend | null) {
 
 export function OverviewPage() {
   const occupancy = useOccupancy();
-  const yesterdayOccupancy = useYesterdayOccupancyLatest();
   const footfall = useFootfall();
   const dwell = useDwell();
 
-  const latestOccupancy = occupancy.data?.at(-1)?.count;
-  const occupancyTrend = getTrend(latestOccupancy, yesterdayOccupancy.data);
+  const latestOccupancy = occupancy.data?.latest;
+  const occupancyTrend = getTrend(
+    latestOccupancy,
+    occupancy.data?.yesterdaySameHour,
+  );
 
   return (
     <div className="flex w-full flex-col gap-3">
