@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { io } from 'socket.io-client';
+import type { AlertPayload, LiveOccupancyPayload } from '../types/socket';
 import { useAuth } from './authContext';
 import { SocketContext, type SocketContextValue } from './socketContext';
 
@@ -23,11 +24,11 @@ export function SocketProvider({ children }: { children: ReactNode }) {
       setSocketConnected(false);
     });
 
-    socket.on('alert', (data: unknown) => {
+    socket.on('alert', (data: AlertPayload) => {
       console.log('ALERT EVENT:', data);
     });
 
-    socket.on('live_occupancy', (data: unknown) => {
+    socket.on('live_occupancy', (data: LiveOccupancyPayload) => {
       console.log('LIVE OCCUPANCY EVENT:', data);
     });
 
