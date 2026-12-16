@@ -1,6 +1,7 @@
 import { PageHeader } from '../../components/PageHeader';
 import { useDemographics, useDwell, useFootfall, useOccupancy } from '../../hooks/useAnalytics';
 import { useSite } from '../../hooks/useSite';
+import { useSocket } from '../../hooks/useSocket';
 import { formatDwell, formatNumber } from '../../utils/formatters';
 import { formatTrendText, getTrend, type Trend } from '../../utils/trend';
 import { DemographicsCharts } from './components/DemographicsCharts';
@@ -14,12 +15,14 @@ function toCardTrend(trend: Trend | null) {
 
 export function OverviewPage() {
   const { site } = useSite();
+  const { getLiveOccupancy } = useSocket();
   const occupancy = useOccupancy();
   const footfall = useFootfall();
   const dwell = useDwell();
   const demographics = useDemographics();
 
-  const latestOccupancy = occupancy.data?.latest;
+  const latestOccupancy =
+    getLiveOccupancy(site?.siteId) ?? occupancy.data?.latest;
   const occupancyTrend = getTrend(
     latestOccupancy,
     occupancy.data?.yesterdaySameHour,
