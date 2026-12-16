@@ -1,8 +1,9 @@
 import { PageHeader } from '../../components/PageHeader';
-import { useDwell, useFootfall, useOccupancy } from '../../hooks/useAnalytics';
+import { useDemographics, useDwell, useFootfall, useOccupancy } from '../../hooks/useAnalytics';
 import { useSite } from '../../hooks/useSite';
 import { formatDwell, formatNumber } from '../../utils/formatters';
 import { formatTrendText, getTrend, type Trend } from '../../utils/trend';
+import { DemographicsCharts } from './components/DemographicsCharts';
 import { OccupancyCards } from './components/OccupancyCards';
 import { OverallOccupancyChart } from './components/OverallOccupancyChart';
 
@@ -16,6 +17,7 @@ export function OverviewPage() {
   const occupancy = useOccupancy();
   const footfall = useFootfall();
   const dwell = useDwell();
+  const demographics = useDemographics();
 
   const latestOccupancy = occupancy.data?.latest;
   const occupancyTrend = getTrend(
@@ -52,6 +54,12 @@ export function OverviewPage() {
         data={occupancy.data?.series ?? []}
         timezone={site?.timezone}
         isLoading={occupancy.isLoading}
+      />
+      <DemographicsCharts
+        series={demographics.data?.series ?? []}
+        split={demographics.data?.split}
+        timezone={site?.timezone}
+        isLoading={demographics.isLoading}
       />
     </div>
   );

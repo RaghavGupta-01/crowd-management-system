@@ -113,13 +113,16 @@ export const useDwell = () =>
 // Demographics hook
 export function useDemographics() {
     const { site } = useSite();
-    const { siteId, timezone } = site;
+    const siteId = site?.siteId ?? '';
+    const timezone = site?.timezone ?? 'UTC';
+    const enabled = Boolean(site?.siteId);
 
     return useQuery({
         queryKey: ['demographics', siteId, getDayKey(timezone)],
-        queryFn: () => analyticsApi.getDemographics({ siteId, ...getTodayRange(timezone) }),
-        staleTime: 60_000,
-        refetchOnWindowFocus: false,
+        queryFn: () =>
+            analyticsApi.getDemographics({ siteId, ...getTodayRange(timezone) }),
+        enabled,
+        ...TODAY_QUERY_OPTIONS,
         select: (d) => {
             const series = d.buckets.map((b) => ({ time: b.utc, male: b.male, female: b.female }));
             const male = series.reduce((sum, p) => sum + p.male, 0);
