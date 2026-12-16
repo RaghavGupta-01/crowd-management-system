@@ -1,12 +1,21 @@
 import { useState } from 'react';
 import { AlertsPanel } from '../components/alerts/AlertsPanel';
 import { useSite } from '../hooks/useSite';
+import { useSocket } from '../hooks/useSocket';
 import profile from './assets/user-profile.png';
 
 export function Header() {
   const { sites, site, isLoading, selectSite } = useSite();
+  const { alerts, unreadCount, markAllRead } = useSocket();
   const [language, setLanguage] = useState<'en' | 'ar'>('en');
   const [alertsOpen, setAlertsOpen] = useState(false);
+
+  const handleOpenAlerts = () => {
+    setAlertsOpen(true);
+    if (unreadCount > 0) {
+      markAllRead();
+    }
+  };
 
   return (
     <header className="flex h-[64px] w-full items-center justify-between border-b border-slate-200 bg-[rgba(255,255,255,1)] pl-[12px]">
@@ -102,7 +111,7 @@ export function Header() {
 
         <button
           type="button"
-          onClick={() => setAlertsOpen(true)}
+          onClick={handleOpenAlerts}
           aria-label="Notifications"
           aria-expanded={alertsOpen}
           className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
@@ -112,14 +121,17 @@ export function Header() {
             <path d="M8.75 22.1667C9.5142 24.2058 11.5762 25.6667 14 25.6667C16.4238 25.6667 18.4858 24.2058 19.25 22.1667" strokeLinecap="round" stroke="#030303" />
           </svg>
 
-          <span
-            aria-hidden="true"
-            className="absolute top-1 right-1.5 h-2 w-2 rounded-full bg-rose-500"
-          />
+          {unreadCount > 0 && (
+            <span
+              aria-hidden="true"
+              className="absolute top-1 right-1.5 h-2 w-2 rounded-full bg-rose-500"
+            />
+          )}
         </button>
 
         <AlertsPanel
           isOpen={alertsOpen}
+          alerts={alerts}
           timezone={site?.timezone}
           onClose={() => setAlertsOpen(false)}
         />

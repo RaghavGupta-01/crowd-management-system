@@ -6,12 +6,33 @@ import {
   type ReactNode,
 } from 'react';
 import { io } from 'socket.io-client';
-import type { LiveOccupancyPayload } from '../types/socket';
+import type {
+  AlertItem,
+  AlertPayload,
+  LiveOccupancyPayload,
+} from '../types/socket';
 import { useAuth } from './authContext';
 import { SocketContext, type SocketContextValue } from './socketContext';
 
+const MAX_ALERTS = 50;
+
+function normalizeAlert(payload: AlertPayload): AlertItem {
+  return {
+    id: payload.eventId,
+    siteId: payload.siteId,
+    siteName: payload.siteName,
+    zoneName: payload.zoneName,
+    personName: payload.personName,
+    action: payload.direction,
+    severity: payload.severity.toLowerCase(),
+    timestamp: payload.ts,
+  };
+}
+
 export function SocketProvider({ children }: { children: ReactNode }) {
   const { token, isAuthenticated } = useAuth();
+  const [alerts, setAlerts] = useState<AlertItem[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [socketConnected, setSocketConnected] = useState(false);
   const [occupancyBySite, setOccupancyBySite] = useState<
     Record<string, number>
@@ -31,6 +52,12 @@ export function SocketProvider({ children }: { children: ReactNode }) {
 
     socket.on('disconnect', () => {
       setSocketConnected(false);
+    });
+
+    socket.on('alert', (data: AlertPayload) => {
+      const nextAlert = normalizeAlert(data);
+      setAlerts((prev) => [nextAlert, ...prev].slice(0, MAX_ALERTS));
+      setUnreadCount((prev) => prev + 1);
     });
 
     socket.on('live_occupancy', (data: LiveOccupancyPayload) => {
@@ -55,11 +82,34 @@ export function SocketProvider({ children }: { children: ReactNode }) {
     [occupancyBySite],
   );
 
+  const markAllRead = useCallback(() => {
+    setUnreadCount(0);
+  }, []);
+
+  const clearAlerts = useCallback(() => {
+    setAlerts([]);
+    setUnreadCount(0);
+  }, []);
+
   const isConnected = Boolean(isAuthenticated && token && socketConnected);
 
   const value = useMemo<SocketContextValue>(
-    () => ({ isConnected, getLiveOccupancy }),
-    [isConnected, getLiveOccupancy],
+    () => ({
+      alerts,
+      unreadCount,
+      isConnected,
+      getLiveOccupancy,
+      markAllRead,
+      clearAlerts,
+    }),
+    [
+      alerts,
+      unreadCount,
+      isConnected,
+      getLiveOccupancy,
+      markAllRead,
+      clearAlerts,
+    ],
   );
 
   return (

@@ -1,27 +1,16 @@
 import type { AlertItem } from '../../types/socket';
 import { AlertCard } from './AlertCard';
 
-const SAMPLE_ALERT: AlertItem = {
-  id: 'alert-1',
-  siteId: 'site-1',
-  siteName: 'site-1',
-  zoneName: 'zone-1',
-  personName: 'person-1',
-  action: 'entry',
-  severity: 'high',
-  timestamp: Date.now(),
-};
-
 export interface AlertsPanelProps {
   isOpen: boolean;
-  alerts?: AlertItem[];
+  alerts: AlertItem[];
   timezone?: string;
   onClose: () => void;
 }
 
 export function AlertsPanel({
   isOpen,
-  alerts = [SAMPLE_ALERT],
+  alerts,
   timezone = 'UTC',
   onClose,
 }: AlertsPanelProps) {
@@ -55,9 +44,20 @@ export function AlertsPanel({
         </div>
 
         <div className="flex-1 space-y-2.5 overflow-y-auto">
-          {alerts.map((alert) => (
-            <AlertCard key={alert.id} alert={alert} timezone={timezone} />
-          ))}
+          {alerts.length === 0 ? (
+            <p className="py-12 text-center text-sm text-slate-400">
+              No alerts yet.
+            </p>
+          ) : (
+            alerts.map((alert, idx) => (
+              <AlertCard
+                key={alert.id}
+                alert={alert}
+                timezone={timezone}
+                isActive={idx === 0}
+              />
+            ))
+          )}
         </div>
       </aside>
     </>
