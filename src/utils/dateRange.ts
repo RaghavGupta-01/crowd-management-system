@@ -1,3 +1,5 @@
+const MS_PER_DAY = 86_400_000;
+
 function getTimeZoneOffsetMs(date: Date, timeZone: string): number {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone,
@@ -47,5 +49,16 @@ export function getTodayRange(
   return {
     fromUtc: getStartOfDayUtc(now, timeZone),
     toUtc: now.getTime(),
+  };
+}
+
+export function getYesterdaySoFarRange(
+  timeZone: string,
+  now = new Date(),
+): { fromUtc: number; toUtc: number } {
+  const yesterdayNow = new Date(now.getTime() - MS_PER_DAY);
+  return {
+    fromUtc: getStartOfDayUtc(yesterdayNow, timeZone),
+    toUtc: yesterdayNow.getTime(),
   };
 }
