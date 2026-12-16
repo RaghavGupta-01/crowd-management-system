@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { AlertsPanel } from '../components/alerts/AlertsPanel';
 import { useSite } from '../hooks/useSite';
 import profile from './assets/user-profile.png';
 
 export function Header() {
   const { sites, site, isLoading, selectSite } = useSite();
   const [language, setLanguage] = useState<'en' | 'ar'>('en');
+  const [alertsOpen, setAlertsOpen] = useState(false);
 
   return (
     <header className="flex h-[64px] w-full items-center justify-between border-b border-slate-200 bg-[rgba(255,255,255,1)] pl-[12px]">
@@ -100,7 +102,9 @@ export function Header() {
 
         <button
           type="button"
+          onClick={() => setAlertsOpen(true)}
           aria-label="Notifications"
+          aria-expanded={alertsOpen}
           className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
         >
           <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -113,6 +117,12 @@ export function Header() {
             className="absolute top-1 right-1.5 h-2 w-2 rounded-full bg-rose-500"
           />
         </button>
+
+        <AlertsPanel
+          isOpen={alertsOpen}
+          timezone={site?.timezone}
+          onClose={() => setAlertsOpen(false)}
+        />
 
         <button
           type="button"
