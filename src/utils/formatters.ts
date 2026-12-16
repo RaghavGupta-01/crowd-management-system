@@ -17,3 +17,19 @@ export function formatHour(utcMs: number, timeZone = 'UTC'): string {
     hour12: false,
   }).format(new Date(utcMs));
 }
+
+export function formatClock(ms?: number | null, tz = 'UTC'): string {
+  if (ms == null) return '--';
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: tz,
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  }).format(new Date(ms));
+}
+
+export function formatDwellClock(minutes?: number | null) {
+  if (minutes == null) return '--';
+  const total = Math.round(minutes);
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
