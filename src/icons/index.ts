@@ -1,6 +1,8 @@
 export { CalendarIcon } from './CalendarIcon';
 export { EntriesIcon } from './EntriesIcon';
+export { FemaleIcon } from './FemaleIcon';
 export { HomeIcon } from './HomeIcon';
+export { MaleIcon } from './MaleIcon';
 export { MenuIcon } from './MenuIcon';
 export { PowerIcon } from './PowerIcon';
 export { TrendDownIcon } from './TrendDownIcon';
