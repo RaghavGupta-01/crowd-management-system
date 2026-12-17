@@ -2,6 +2,7 @@
 
 A real-time venue analytics and crowd monitoring dashboard built with React, TypeScript, Tailwind CSS, TanStack Query, Recharts, and Socket.IO.
 
+> Live URL: https://crowd-management-system-omega.vercel.app/
 ## Features
 
 - **Authentication (`/login`):** Token-based operator sign-in with client-side validation, password visibility toggle, protected routes, and automatic session clearing on `401` / expired-token `403` responses.
