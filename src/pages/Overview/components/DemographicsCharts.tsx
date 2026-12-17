@@ -6,6 +6,7 @@ import {
   Cell,
   Pie,
   PieChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -14,6 +15,7 @@ import {
 import type { LiveOccupancyPoint } from '../../../context/socketContext';
 import { FemaleIcon, MaleIcon } from '../../../icons';
 import { formatHour } from '../../../utils/formatters';
+import { LiveReferenceLabel } from './LiveReferenceLabel';
 
 const ONE_HOUR_MS = 3_600_000;
 
@@ -104,11 +106,13 @@ export function DemographicsCharts({
         : anchor;
 
     const ticks = [...baseTicks];
-    for (let t = anchor + ONE_HOUR_MS; t <= endHour; t += ONE_HOUR_MS) {
+    for (let t = anchor + ONE_HOUR_MS; t <= endHour + 2 * ONE_HOUR_MS; t += ONE_HOUR_MS) {
       ticks.push(t);
     }
     return ticks;
   }, [series, latestTime]);
+
+  const maxTick = hourTicks.at(-1);
 
   const maleCount = activeSplit?.male ?? 0;
   const femaleCount = activeSplit?.female ?? 0;
@@ -256,7 +260,7 @@ export function DemographicsCharts({
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
                   data={chartSeries}
-                  margin={{ top: 16, right: 16, left: 8, bottom: 20 }}
+                  margin={{ top: 28, right: 20, left: 8, bottom: 20 }}
                 >
                   <defs>
                     <linearGradient id="maleFill" x1="0" y1="0" x2="0" y2="1">
@@ -291,7 +295,7 @@ export function DemographicsCharts({
                     dataKey="time"
                     type="number"
                     scale="time"
-                    domain={['dataMin', 'dataMax']}
+                    domain={['dataMin', maxTick ?? 'dataMax']}
                     ticks={hourTicks.length > 0 ? hourTicks : undefined}
                     tickFormatter={(value) =>
                       formatHour(Number(value), timezone)
@@ -356,6 +360,16 @@ export function DemographicsCharts({
                     fill="url(#femaleFill)"
                     isAnimationActive={false}
                   />
+
+                  {latestTime != null && (
+                    <ReferenceLine
+                      x={latestTime}
+                      stroke="#b91c1c"
+                      strokeWidth={1.5}
+                      strokeDasharray="4 4"
+                      label={<LiveReferenceLabel />}
+                    />
+                  )}
                 </AreaChart>
               </ResponsiveContainer>
             </div>
