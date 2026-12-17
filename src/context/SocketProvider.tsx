@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import {
   useCallback,
   useEffect,
@@ -19,6 +20,7 @@ import {
 } from './socketContext';
 
 const MAX_ALERTS = 50;
+const ALERT_INVALIDATE_DELAY_MS = 5_000;
 
 function normalizeAlert(payload: AlertPayload): AlertItem {
   return {
@@ -34,6 +36,7 @@ function normalizeAlert(payload: AlertPayload): AlertItem {
 }
 
 export function SocketProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const { token, isAuthenticated } = useAuth();
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -50,6 +53,8 @@ export function SocketProvider({ children }: { children: ReactNode }) {
       auth: { token },
     });
 
+    const invalidateTimers = new Map<string, number>();
+
     socket.on('connect', () => {
       setSocketConnected(true);
     });
@@ -62,6 +67,22 @@ export function SocketProvider({ children }: { children: ReactNode }) {
       const nextAlert = normalizeAlert(data);
       setAlerts((prev) => [nextAlert, ...prev].slice(0, MAX_ALERTS));
       setUnreadCount((prev) => prev + 1);
+
+      if (data.siteId && !invalidateTimers.has(data.siteId)) {
+        const timerId = window.setTimeout(() => {
+          invalidateTimers.delete(data.siteId);
+          void queryClient.invalidateQueries({
+            predicate: (query) =>
+              query.queryKey[0] === 'footfall' &&
+              query.queryKey[1] === data.siteId &&
+              query.queryKey[3] === 'today',
+          });
+          void queryClient.invalidateQueries({
+            queryKey: ['entries', data.siteId],
+          });
+        }, ALERT_INVALIDATE_DELAY_MS);
+        invalidateTimers.set(data.siteId, timerId);
+      }
     });
 
     socket.on('live_occupancy', (data: LiveOccupancyPayload) => {
@@ -76,10 +97,12 @@ export function SocketProvider({ children }: { children: ReactNode }) {
     });
 
     return () => {
+      invalidateTimers.forEach((id) => window.clearTimeout(id));
+      invalidateTimers.clear();
       socket.disconnect();
       setSocketConnected(false);
     };
-  }, [isAuthenticated, token]);
+  }, [isAuthenticated, queryClient, token]);
 
   const getLiveOccupancy = useCallback(
     (siteId?: string) => {
