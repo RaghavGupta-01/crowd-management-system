@@ -92,6 +92,8 @@ export function SocketProvider({ children }: { children: ReactNode }) {
         [data.siteId]: {
           time: data.ts ?? Date.now(),
           count: data.siteOccupancy,
+          male: data.genderCount?.male,
+          female: data.genderCount?.female,
         },
       }));
     });

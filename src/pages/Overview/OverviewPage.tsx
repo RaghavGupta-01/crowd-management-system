@@ -62,6 +62,7 @@ export function OverviewPage() {
       <DemographicsCharts
         series={demographics.data?.series ?? []}
         split={demographics.data?.split}
+        livePoint={livePoint}
         timezone={site?.timezone}
         isLoading={demographics.isLoading}
       />

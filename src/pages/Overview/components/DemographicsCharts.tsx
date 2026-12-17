@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
   Area,
   AreaChart,
@@ -10,8 +11,11 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import type { LiveOccupancyPoint } from '../../../context/socketContext';
 import { FemaleIcon, MaleIcon } from '../../../icons';
 import { formatHour } from '../../../utils/formatters';
+
+const ONE_HOUR_MS = 3_600_000;
 
 export interface DemographicsPoint {
   time: number;
@@ -30,6 +34,7 @@ export interface DemographicsSplit {
 export interface DemographicsChartsProps {
   series: DemographicsPoint[];
   split?: DemographicsSplit;
+  livePoint?: LiveOccupancyPoint;
   timezone?: string;
   isLoading?: boolean;
 }
@@ -40,12 +45,74 @@ const FEMALE_COLOR = '#a3dad8';
 export function DemographicsCharts({
   series,
   split,
+  livePoint,
   timezone = 'UTC',
   isLoading = false,
 }: DemographicsChartsProps) {
-  const malePercent = split?.malePercent ?? 0;
-  const femalePercent = split?.femalePercent ?? 0;
-  const hasData = split?.hasData ?? false;
+  const activeSplit = useMemo(() => {
+    if (livePoint?.male != null && livePoint?.female != null) {
+      const total = livePoint.male + livePoint.female;
+      const malePercent = total ? Math.round((livePoint.male / total) * 100) : 0;
+      const femalePercent = total ? 100 - malePercent : 0;
+      return {
+        male: livePoint.male,
+        female: livePoint.female,
+        malePercent,
+        femalePercent,
+        hasData: total > 0,
+      };
+    }
+    return split;
+  }, [livePoint, split]);
+
+  const chartSeries = useMemo(() => {
+    if (livePoint?.male == null || livePoint?.female == null) return series;
+    const nextPoint: DemographicsPoint = {
+      time: livePoint.time,
+      male: livePoint.male,
+      female: livePoint.female,
+    };
+    if (series.length === 0) return [nextPoint];
+
+    const last = series[series.length - 1];
+    if (nextPoint.time > last.time) {
+      return [...series, nextPoint];
+    }
+
+    return series.map((point, idx) =>
+      idx === series.length - 1
+        ? { ...point, male: nextPoint.male, female: nextPoint.female }
+        : point,
+    );
+  }, [series, livePoint]);
+
+  const latestTime = chartSeries.at(-1)?.time;
+
+  const hourTicks = useMemo(() => {
+    const baseTicks = series.map((d) => d.time);
+    const anchor =
+      baseTicks.at(-1) ??
+      (latestTime != null
+        ? Math.floor(latestTime / ONE_HOUR_MS) * ONE_HOUR_MS
+        : null);
+
+    if (anchor == null) return baseTicks;
+
+    const endHour =
+      latestTime != null && latestTime > anchor
+        ? Math.floor(latestTime / ONE_HOUR_MS) * ONE_HOUR_MS
+        : anchor;
+
+    const ticks = [...baseTicks];
+    for (let t = anchor + ONE_HOUR_MS; t <= endHour; t += ONE_HOUR_MS) {
+      ticks.push(t);
+    }
+    return ticks;
+  }, [series, latestTime]);
+
+  const malePercent = activeSplit?.malePercent ?? 0;
+  const femalePercent = activeSplit?.femalePercent ?? 0;
+  const hasData = activeSplit?.hasData ?? false;
 
   const pieData = hasData
     ? [
@@ -164,7 +231,7 @@ export function DemographicsCharts({
 
           {isLoading ? (
             <div className="h-[260px] w-full animate-pulse rounded bg-slate-100" />
-          ) : series.length === 0 ? (
+          ) : chartSeries.length === 0 ? (
             <div className="flex h-[260px] items-center justify-center text-sm text-slate-400">
               No demographics data available for today.
             </div>
@@ -172,7 +239,7 @@ export function DemographicsCharts({
             <div className="h-[260px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
-                  data={series}
+                  data={chartSeries}
                   margin={{ top: 16, right: 16, left: 8, bottom: 20 }}
                 >
                   <defs>
@@ -206,6 +273,10 @@ export function DemographicsCharts({
 
                   <XAxis
                     dataKey="time"
+                    type="number"
+                    scale="time"
+                    domain={['dataMin', 'dataMax']}
+                    ticks={hourTicks.length > 0 ? hourTicks : undefined}
                     tickFormatter={(value) =>
                       formatHour(Number(value), timezone)
                     }

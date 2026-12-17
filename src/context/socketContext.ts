@@ -4,6 +4,8 @@ import type { AlertItem } from '../types/socket';
 export interface LiveOccupancyPoint {
   time: number;
   count: number;
+  male?: number;
+  female?: number;
 }
 
 export interface SocketContextValue {
