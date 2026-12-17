@@ -1,32 +1,82 @@
-# React + TypeScript + Vite
+# Crowd Management System
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A real-time venue analytics and crowd monitoring dashboard built with React, TypeScript, Tailwind CSS, TanStack Query, Recharts, and Socket.IO.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Authentication (`/login`):** Token-based operator sign-in with client-side validation, password visibility toggle, protected routes, and automatic session clearing on `401` / expired-token `403` responses.
+- **Overview Dashboard (`/overview`):**
+  - **Occupancy KPI Cards:** Live Occupancy, Today's Footfall, and Avg Dwell Time with yesterday percentage comparison indicators.
+  - **Overall Occupancy Chart:** Hourly occupancy area chart with a live marker updated in real time via Socket.IO.
+  - **Demographics:** Gender split donut chart (`Total Crowd`) and hourly Male vs. Female area chart.
+- **Crowd Entries (`/crowd-entries`):** Paginated visitor entry/exit table (`Name`, `Sex`, `Entry`, `Exit`, `Dwell Time`) synced with URL query parameters (`?page=`).
+- **Real-Time Updates (Socket.IO):**
+  - `live_occupancy`: Updates the Live Occupancy metric and chart in real time per selected site.
+  - `alert`: Streams entry/exit alerts into the slide-over Alerts panel.
+- **Multi-Site Selector:** Fetches available venues (`/api/sites`) and scopes analytics, timezones, and logs to the selected site.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Framework:** React 19, TypeScript, Vite
+- **Styling:** Tailwind CSS
+- **Routing:** React Router (`react-router-dom`)
+- **Data Fetching & Caching:** TanStack Query (`@tanstack/react-query`) + Axios
+- **Charts:** Recharts
+- **Real-Time:** `socket.io-client`
+- **Linting:** `oxlint`
 
-## Expanding the Oxlint configuration
+## Repository Architecture
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```text
+src/
+├── api/                  # Axios client + interceptors & endpoint modules (auth, sites, analytics, entries)
+├── components/           # Shared UI components (PageHeader, Pagination, alerts/AlertsPanel & AlertCard)
+├── context/              # React contexts & providers (AuthProvider, SiteProvider, SocketProvider)
+├── hooks/                # Custom hooks (useLogin, useSites, useSite, useAnalytics, useEntries, useSocket)
+├── icons/                # Custom SVG icon components
+├── layouts/              # App shell (AppLayout, Header, Sidebar)
+├── pages/
+│   ├── Login/            # LoginPage, LoginForm, and login assets
+│   ├── Overview/         # OverviewPage, OccupancyCards, OverallOccupancyChart, DemographicsCharts
+│   └── CrowdEntries/     # CrowdEntriesPage and EntriesTable
+├── routes/               # Router config, ProtectedRoute, RouteErrorBoundary, and page registry
+├── types/                # TypeScript interfaces (auth, sites, analytics, entries, socket)
+├── utils/                # Helpers (tokenStorage, authValidation, dateRange, formatters, trend)
+├── index.css             # Tailwind CSS entry & theme font config
+└── main.tsx              # App entry point (QueryClientProvider, AuthProvider, RouterProvider)
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Running Locally
+
+### Prerequisites
+
+- Node.js 18+ and npm
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure environment variables
+
+Create a `.env` file in the project root:
+
+```env
+VITE_API_URL=https://your-api-base-url
+```
+
+### 3. Start the development server
+
+```bash
+npm run dev
+```
+
+### Available Scripts
+
+| Script | Description |
+| --- | --- |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Type-check (`tsc -b`) and build production assets (`vite build`) |
+| `npm run lint` | Run `oxlint` across the codebase |
+| `npm run preview` | Preview the production build locally |
