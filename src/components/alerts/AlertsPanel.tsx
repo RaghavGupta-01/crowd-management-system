@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { AlertItem } from '../../types/socket';
 import { AlertCard } from './AlertCard';
 
@@ -14,6 +15,8 @@ export function AlertsPanel({
   timezone = 'UTC',
   onClose,
 }: AlertsPanelProps) {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
   if (!isOpen) return null;
 
   return (
@@ -49,12 +52,15 @@ export function AlertsPanel({
               No alerts yet.
             </p>
           ) : (
-            alerts.map((alert, idx) => (
+            alerts.map((alert) => (
               <AlertCard
                 key={alert.id}
                 alert={alert}
                 timezone={timezone}
-                isActive={idx === 0}
+                isActive={alert.id === selectedId}
+                onClick={() =>
+                  setSelectedId((prev) => (prev === alert.id ? null : alert.id))
+                }
               />
             ))
           )}

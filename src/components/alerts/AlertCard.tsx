@@ -29,19 +29,36 @@ export interface AlertCardProps {
   alert: AlertItem;
   timezone?: string;
   isActive?: boolean;
+  onClick?: () => void;
 }
 
 export function AlertCard({
   alert,
   timezone = 'UTC',
   isActive = false,
+  onClick,
 }: AlertCardProps) {
   return (
     <div
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onClick={onClick}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
       className={`flex flex-col gap-[8px] rounded-[16px] border px-[12px] py-[16px] font-['IBM_Plex_Sans'] transition ${
+        onClick ? 'cursor-pointer' : ''
+      } ${
         isActive
           ? 'border-[#009490] bg-[#CEF2F1]'
-          : 'border-[#D2D4D9] bg-white'
+          : 'border-[#D2D4D9] bg-white hover:border-slate-400'
       }`}
     >
       {/* Date & Time */}
