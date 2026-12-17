@@ -10,6 +10,7 @@ import {
 } from '../utils/dateRange';
 import { getTrend } from '../utils/trend';
 import { useSite } from './useSite';
+import { useSocket } from './useSocket';
 
 const TODAY_QUERY_OPTIONS = {
     staleTime: 60_000,
@@ -21,6 +22,7 @@ export function useTodayVsYesterday(
     fetchValue: (body: AnalyticsRequest) => Promise<number>,
 ) {
     const { site } = useSite();
+    const { isConnected } = useSocket();
     const siteId = site?.siteId ?? '';
     const timezone = site?.timezone ?? 'UTC';
     const enabled = Boolean(site?.siteId);
@@ -31,6 +33,7 @@ export function useTodayVsYesterday(
         queryKey: [metric, siteId, day, 'today'],
         queryFn: () => fetchValue({ siteId, ...getTodayRange(timezone) }),
         enabled,
+        refetchInterval: isConnected ? false : 60_000,
         ...TODAY_QUERY_OPTIONS,
     });
 
@@ -55,6 +58,7 @@ export function useTodayVsYesterday(
 
 export function useOccupancy() {
     const { site } = useSite();
+    const { isConnected } = useSocket();
     const siteId = site?.siteId ?? '';
     const timezone = site?.timezone ?? 'UTC';
     const enabled = Boolean(site?.siteId);
@@ -69,6 +73,7 @@ export function useOccupancy() {
         queryFn: () =>
             analyticsApi.getOccupancy({ siteId, ...getYesterdayRange(timezone) }),
         enabled,
+        refetchInterval: isConnected ? false : 60_000,
         ...TODAY_QUERY_OPTIONS,
         select: (d) => {
             const todayBuckets = d.buckets.filter(
