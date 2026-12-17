@@ -110,16 +110,18 @@ export function DemographicsCharts({
     return ticks;
   }, [series, latestTime]);
 
+  const maleCount = activeSplit?.male ?? 0;
+  const femaleCount = activeSplit?.female ?? 0;
   const malePercent = activeSplit?.malePercent ?? 0;
   const femalePercent = activeSplit?.femalePercent ?? 0;
   const hasData = activeSplit?.hasData ?? false;
 
   const pieData = hasData
     ? [
-      { name: 'Males', value: malePercent, color: MALE_COLOR },
-      { name: 'Females', value: femalePercent, color: FEMALE_COLOR },
+      { name: 'Males', value: malePercent, count: maleCount, color: MALE_COLOR },
+      { name: 'Females', value: femalePercent, count: femaleCount, color: FEMALE_COLOR },
     ]
-    : [{ name: 'Empty', value: 100, color: '#e2e8f0' }];
+    : [{ name: 'Empty', value: 100, count: 0, color: '#e2e8f0' }];
 
   return (
     <div className="flex flex-col gap-4 pt-3">
@@ -166,6 +168,20 @@ export function DemographicsCharts({
                         <Cell key={entry.name} fill={entry.color} />
                       ))}
                     </Pie>
+                    {hasData && (
+                      <Tooltip
+                        formatter={(_value, _name, item) => [
+                          Math.round(Number(item?.payload?.count ?? 0)),
+                          String(item?.name ?? ''),
+                        ]}
+                        wrapperStyle={{ zIndex: 20 }}
+                        contentStyle={{
+                          borderRadius: 8,
+                          borderColor: '#e2e8f0',
+                          fontSize: 12,
+                        }}
+                      />
+                    )}
                   </PieChart>
                 </ResponsiveContainer>
 
