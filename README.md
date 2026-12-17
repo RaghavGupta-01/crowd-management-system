@@ -26,6 +26,10 @@ A real-time venue analytics and crowd monitoring dashboard built with React, Typ
 - **Real-Time:** `socket.io-client`
 - **Linting:** `oxlint`
 
+## Architectural Decisions
+
+See [decisions.md](./decisions.md) for all the key architectural and engineering decisions.
+
 ## Repository Architecture
 
 ```text
