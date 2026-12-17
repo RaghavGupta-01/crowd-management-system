@@ -15,14 +15,14 @@ function toCardTrend(trend: Trend | null) {
 
 export function OverviewPage() {
   const { site } = useSite();
-  const { getLiveOccupancy } = useSocket();
+  const { getLiveOccupancyPoint } = useSocket();
   const occupancy = useOccupancy();
   const footfall = useFootfall();
   const dwell = useDwell();
   const demographics = useDemographics();
 
-  const latestOccupancy =
-    getLiveOccupancy(site?.siteId) ?? occupancy.data?.latest;
+  const livePoint = getLiveOccupancyPoint(site?.siteId);
+  const latestOccupancy = livePoint?.count ?? occupancy.data?.latest;
   const occupancyTrend = getTrend(
     latestOccupancy,
     occupancy.data?.yesterdaySameHour,
@@ -55,6 +55,7 @@ export function OverviewPage() {
       />
       <OverallOccupancyChart
         data={occupancy.data?.series ?? []}
+        livePoint={livePoint}
         timezone={site?.timezone}
         isLoading={occupancy.isLoading}
       />

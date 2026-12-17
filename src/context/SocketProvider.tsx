@@ -12,7 +12,11 @@ import type {
   LiveOccupancyPayload,
 } from '../types/socket';
 import { useAuth } from './authContext';
-import { SocketContext, type SocketContextValue } from './socketContext';
+import {
+  SocketContext,
+  type LiveOccupancyPoint,
+  type SocketContextValue,
+} from './socketContext';
 
 const MAX_ALERTS = 50;
 
@@ -35,7 +39,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
   const [unreadCount, setUnreadCount] = useState(0);
   const [socketConnected, setSocketConnected] = useState(false);
   const [occupancyBySite, setOccupancyBySite] = useState<
-    Record<string, number>
+    Record<string, LiveOccupancyPoint>
   >({});
 
   useEffect(() => {
@@ -64,7 +68,10 @@ export function SocketProvider({ children }: { children: ReactNode }) {
       if (typeof data.siteOccupancy !== 'number') return;
       setOccupancyBySite((prev) => ({
         ...prev,
-        [data.siteId]: data.siteOccupancy,
+        [data.siteId]: {
+          time: data.ts ?? Date.now(),
+          count: data.siteOccupancy,
+        },
       }));
     });
 
@@ -75,6 +82,14 @@ export function SocketProvider({ children }: { children: ReactNode }) {
   }, [isAuthenticated, token]);
 
   const getLiveOccupancy = useCallback(
+    (siteId?: string) => {
+      if (!siteId) return undefined;
+      return occupancyBySite[siteId]?.count;
+    },
+    [occupancyBySite],
+  );
+
+  const getLiveOccupancyPoint = useCallback(
     (siteId?: string) => {
       if (!siteId) return undefined;
       return occupancyBySite[siteId];
@@ -99,6 +114,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
       unreadCount,
       isConnected,
       getLiveOccupancy,
+      getLiveOccupancyPoint,
       markAllRead,
       clearAlerts,
     }),
@@ -107,6 +123,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
       unreadCount,
       isConnected,
       getLiveOccupancy,
+      getLiveOccupancyPoint,
       markAllRead,
       clearAlerts,
     ],

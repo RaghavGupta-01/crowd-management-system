@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
   Area,
   AreaChart,
@@ -10,6 +11,8 @@ import {
 } from 'recharts';
 import { formatHour } from '../../../utils/formatters';
 
+const ONE_HOUR_MS = 3_600_000;
+
 export interface OccupancyPoint {
   time: number;
   count: number;
@@ -17,6 +20,7 @@ export interface OccupancyPoint {
 
 export interface OverallOccupancyChartProps {
   data: OccupancyPoint[];
+  livePoint?: OccupancyPoint;
   timezone?: string;
   isLoading?: boolean;
 }
@@ -50,10 +54,49 @@ function LiveReferenceLabel({
 
 export function OverallOccupancyChart({
   data,
+  livePoint,
   timezone = 'UTC',
   isLoading = false,
 }: OverallOccupancyChartProps) {
-  const latestTime = data.at(-1)?.time;
+  const chartData = useMemo(() => {
+    if (!livePoint) return data;
+    if (data.length === 0) return [livePoint];
+
+    const last = data[data.length - 1];
+    if (livePoint.time > last.time) {
+      return [...data, livePoint];
+    }
+
+    return data.map((point, idx) =>
+      idx === data.length - 1 ? { ...point, count: livePoint.count } : point,
+    );
+  }, [data, livePoint]);
+
+  const latestTime = chartData.at(-1)?.time;
+
+  const hourTicks = useMemo(() => {
+    const baseTicks = data.map((d) => d.time);
+    const anchor =
+      baseTicks.at(-1) ??
+      (latestTime != null
+        ? Math.floor(latestTime / ONE_HOUR_MS) * ONE_HOUR_MS
+        : null);
+
+    if (anchor == null) return baseTicks;
+
+    const endHour =
+      latestTime != null && latestTime > anchor
+        ? Math.floor(latestTime / ONE_HOUR_MS) * ONE_HOUR_MS
+        : anchor;
+
+    const ticks = [...baseTicks];
+    for (let t = anchor + ONE_HOUR_MS; t <= endHour + 2 * ONE_HOUR_MS; t += ONE_HOUR_MS) {
+      ticks.push(t);
+    }
+    return ticks;
+  }, [data, latestTime]);
+
+  const maxTick = hourTicks.at(-1);
 
   return (
     <div className="flex flex-col gap-4 rounded-[8px] bg-white p-4">
@@ -75,7 +118,7 @@ export function OverallOccupancyChart({
 
       {isLoading ? (
         <div className="h-[260px] w-full animate-pulse rounded bg-slate-100" />
-      ) : data.length === 0 ? (
+      ) : chartData.length === 0 ? (
         <div className="flex h-[260px] items-center justify-center text-sm text-slate-400">
           No occupancy data available for today.
         </div>
@@ -83,7 +126,7 @@ export function OverallOccupancyChart({
         <div className="h-[260px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
-              data={data}
+              data={chartData}
               margin={{ top: 28, right: 20, left: 8, bottom: 20 }}
             >
               <defs>
@@ -97,6 +140,10 @@ export function OverallOccupancyChart({
 
               <XAxis
                 dataKey="time"
+                type="number"
+                scale="time"
+                domain={['dataMin', maxTick ?? 'dataMax']}
+                ticks={hourTicks.length > 0 ? hourTicks : undefined}
                 tickFormatter={(value) => formatHour(Number(value), timezone)}
                 tick={{ fontSize: 12, fill: '#64748b' }}
                 axisLine={{ stroke: '#cbd5e1' }}
